@@ -52,16 +52,19 @@ class BookingResult:
     cheapest: Quote | None
     error: str | None
     guests: int
+    nights: int
 
 
 @app.route("/", method=["GET", "POST"])
 def index():
     form = dict(DEFAULT_FORM)
-    result = BookingResult(quotes=[], cheapest=None, error=None, guests=0)
+    result = BookingResult(quotes=[], cheapest=None, error=None, guests=0, nights=0)
 
     if request.method == "POST":
         form = _read_form(request.forms)
         result = _booking_result(form)
+
+    nights_label = "natt" if result.nights == 1 else "nätter"
 
     return template(
         "index",
@@ -71,6 +74,8 @@ def index():
         cheapest=result.cheapest,
         error=result.error,
         guests=result.guests,
+        nights=result.nights,
+        nights_label=nights_label,
         kr=kr,
         club_percent=CLUB_PERCENT,
         child_percent=CHILD_PERCENT,
@@ -94,7 +99,7 @@ def _booking_result(form: dict) -> BookingResult:
     try:
         adults, children, nights = _parse_booking(form)
     except ValueError:
-        return BookingResult([], None, PARSE_ERROR, 0)
+        return BookingResult([], None, PARSE_ERROR, 0, 0)
 
     guests = adults + children
     try:
@@ -105,10 +110,10 @@ def _booking_result(form: dict) -> BookingResult:
             club_member=form["club"],
         )
     except BookingError as exc:
-        return BookingResult([], None, ERROR_MESSAGES[exc.code], guests)
+        return BookingResult([], None, ERROR_MESSAGES[exc.code], guests, nights)
 
     cheapest_quote = cheapest(quotes)
-    return BookingResult(quotes, cheapest_quote, None, guests)
+    return BookingResult(quotes, cheapest_quote, None, guests, nights)
 
 
 def _parse_booking(form: dict) -> tuple[int, int, int]:
