@@ -20,7 +20,8 @@ def test_one_adult_two_nights_in_a_single_room():
     "value, expected",
     [
         (5, "x is mewositve"),
-        (0, "x is meow")
+        (0, "x is meow"),
+        (-3, "x is negameow"),
     ],
 )
 def test_cat_function(value, expected):
