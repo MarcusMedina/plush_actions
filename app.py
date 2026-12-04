@@ -9,6 +9,7 @@ from hotel import (
     ADULTS_REQUIRED,
     ADULTS_TOO_MANY,
     CHILD_DISCOUNT,
+    CHILDREN_GET_OWN_ROOM,
     CHILDREN_NEGATIVE,
     CHILDREN_TOO_MANY,
     CLUB_DISCOUNT,
@@ -30,7 +31,7 @@ TEMPLATE_PATH.insert(0, TEMPLATE_DIR)
 
 app = Bottle()
 
-DEFAULT_FORM = {"adults": "2", "children": "0", "nights": "2", "club": False}
+DEFAULT_FORM = {"adults": "2", "children": "0", "children_get_own_room": False, "nights": "2", "club": False}
 CHECKBOX_ON = "on"
 CHILD_PERCENT = round(CHILD_DISCOUNT * 100)
 CLUB_PERCENT = round(CLUB_DISCOUNT * 100)
@@ -109,6 +110,7 @@ def _booking_result(form: dict) -> BookingResult:
         quotes = quote(
             adults=adults,
             children=children,
+            children_get_own_room=form["children_get_own_room"],
             nights=nights,
             club_member=form["club"],
         )
@@ -127,6 +129,7 @@ def _read_form(form_data) -> dict:
     return {
         "adults": form_data.get("adults", DEFAULT_FORM["adults"]),
         "children": form_data.get("children", DEFAULT_FORM["children"]),
+        "children_get_own_room": form_data.get("children_get_own_room", DEFAULT_FORM["children_get_own_room"]),
         "nights": form_data.get("nights", DEFAULT_FORM["nights"]),
         "club": form_data.get("club") == CHECKBOX_ON,
     }

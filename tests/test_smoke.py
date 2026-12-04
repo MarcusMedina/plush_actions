@@ -44,7 +44,7 @@ def test_booking_form_returns_a_price(base_url):
         data={"adults": "2", "children": "1", "nights": "3", "club": "on"},
         timeout=HTTP_TIMEOUT,
     )
-    best = cheapest(quote(adults=2, children=1, nights=3, club_member=True))
+    best = cheapest(quote(adults=2, children=1, children_get_own_room=False, nights=3, club_member=True))
     assert response.status_code == 200
     assert kr(best.total) in response.text
 

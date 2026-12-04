@@ -101,7 +101,7 @@ def test_booking_shows_best_price_for_two_adults_and_one_child(client):
         "/", {"adults": "2", "children": "1", "nights": "3", "club": "on"}
     )
     assert response.status_int == 200
-    best = cheapest(quote(adults=2, children=1, nights=3, club_member=True))
+    best = cheapest(quote(adults=2, children=1, children_get_own_room=False, nights=3, club_member=True))
     assert "Deluxerum" in response.text
     assert kr(best.total) in response.text
 
@@ -110,6 +110,15 @@ def test_room_count_note_for_large_party(client):
     response = client.post("/", {"adults": "4", "children": "0", "nights": "1"})
     assert response.status_int == 200
     assert "rum behövs" in _decoded(response)
+
+
+def test_children_get_own_room_shows_separate_rooms(client):
+    response = client.post(
+        "/", {"adults": "2", "children": "1", "nights": "1", "children_get_own_room": "on"}
+    )
+    assert response.status_int == 200
+    # With children_get_own_room=True: 1 double room for adults + 1 single room for child
+    assert "1 person per rum" in response.text
 
 
 def test_singular_labels_for_one_guest_and_one_night(client):

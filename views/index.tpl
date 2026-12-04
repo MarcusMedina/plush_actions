@@ -34,6 +34,11 @@
         </div>
 
         <label class="check">
+          <input type="checkbox" name="children_get_own_room" {{'checked' if form['children_get_own_room'] else ''}}>
+          <span>Barnen får eget rum</span>
+        </label>
+
+        <label class="check">
           <input type="checkbox" name="club" {{'checked' if form['club'] else ''}}>
           <span>Jag &auml;r klubbmedlem ({{club_percent}}&nbsp;% rabatt)</span>
         </label>

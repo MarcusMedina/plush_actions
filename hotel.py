@@ -9,6 +9,8 @@ from math import ceil
 
 CLUB_DISCOUNT = 0.10
 CHILD_DISCOUNT = 0.50
+CHILD_AGE_LIMIT = 15
+YOUNG_CHILD_AGE_LIMIT = 10
 MAX_ADULTS = 12
 MAX_CHILDREN = 12
 MAX_NIGHTS = 30
@@ -17,6 +19,9 @@ ADULTS_REQUIRED = "adults_required"
 ADULTS_TOO_MANY = "adults_too_many"
 CHILDREN_NEGATIVE = "children_negative"
 CHILDREN_TOO_MANY = "children_too_many"
+YOUNG_CHILDREN_NEGATIVE = "young_children_negative"
+YOUNG_CHILDREN_TOO_MANY = "young_children_too_many"
+CHILDREN_GET_OWN_ROOM = "children_get_own_room"
 NIGHTS_REQUIRED = "nights_required"
 NIGHTS_TOO_MANY = "nights_too_many"
 
@@ -65,16 +70,21 @@ def cheapest(quotes: list[Quote]) -> Quote:
     return min(quotes, key=lambda q: q.total)
 
 
-def quote(*, adults: int, children: int, nights: int, club_member: bool) -> list[Quote]:
+def quote(*, adults: int, children: int, children_get_own_room: bool, nights: int, club_member: bool) -> list[Quote]:
     """Return one price suggestion per room type."""
     _validate(adults=adults, children=children, nights=nights)
-    guests = adults + children
+    if children_get_own_room:
+        # Barn räknas som egna gäster och behöver egna rum.
+        shared_guests = adults + children
+    else:
+        # Barn delar rum med vuxna och kräver inga egna rum.
+        shared_guests = adults
 
     return [
         _quote_for_room(
             room,
             children=children,
-            guests=guests,
+            shared_guests=shared_guests,
             nights=nights,
             club_member=club_member,
         )
@@ -97,11 +107,11 @@ def _quote_for_room(
     room: Room,
     *,
     children: int,
-    guests: int,
+    shared_guests: int,
     nights: int,
     club_member: bool,
 ) -> Quote:
-    rooms_needed = _rooms_needed(guests, room.capacity)
+    rooms_needed = _rooms_needed(shared_guests, room.capacity)
     nightly_before = rooms_needed * room.price_per_night
     child_discount = _child_discount(room, children)
     nightly = nightly_before - child_discount
