@@ -7,10 +7,16 @@ from bottle import Bottle, request, run, static_file, template
 
 from hotel import (
     ADULTS_REQUIRED,
+    ADULTS_TOO_MANY,
     CHILD_DISCOUNT,
     CHILDREN_NEGATIVE,
+    CHILDREN_TOO_MANY,
     CLUB_DISCOUNT,
+    MAX_ADULTS,
+    MAX_CHILDREN,
+    MAX_NIGHTS,
     NIGHTS_REQUIRED,
+    NIGHTS_TOO_MANY,
     BookingError,
     Quote,
     cheapest,
@@ -26,8 +32,11 @@ CLUB_PERCENT = round(CLUB_DISCOUNT * 100)
 
 ERROR_MESSAGES = {
     ADULTS_REQUIRED: "Minst en vuxen krävs.",
+    ADULTS_TOO_MANY: f"För många vuxna (max {MAX_ADULTS}).",
     CHILDREN_NEGATIVE: "Antal barn kan inte vara negativt.",
+    CHILDREN_TOO_MANY: f"För många barn (max {MAX_CHILDREN}).",
     NIGHTS_REQUIRED: "Minst en natt krävs.",
+    NIGHTS_TOO_MANY: f"För många nätter (max {MAX_NIGHTS}).",
 }
 
 
@@ -59,6 +68,9 @@ def index():
         kr=kr,
         club_percent=CLUB_PERCENT,
         child_percent=CHILD_PERCENT,
+        max_adults=MAX_ADULTS,
+        max_children=MAX_CHILDREN,
+        max_nights=MAX_NIGHTS,
     )
 
 

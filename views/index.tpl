@@ -21,15 +21,15 @@
         <div class="fields">
           <label>
             <span>Vuxna</span>
-            <input type="number" name="adults" min="1" max="12" value="{{form['adults']}}" required>
+            <input type="number" name="adults" min="1" max="{{max_adults}}" value="{{form['adults']}}" required>
           </label>
           <label>
             <span>Barn under 15</span>
-            <input type="number" name="children" min="0" max="12" value="{{form['children']}}">
+            <input type="number" name="children" min="0" max="{{max_children}}" value="{{form['children']}}">
           </label>
           <label>
             <span>Nätter</span>
-            <input type="number" name="nights" min="1" max="30" value="{{form['nights']}}" required>
+            <input type="number" name="nights" min="1" max="{{max_nights}}" value="{{form['nights']}}" required>
           </label>
         </div>
 

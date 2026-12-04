@@ -29,6 +29,12 @@ def test_home_page_loads(client):
     assert "Hotel Continental" in response.text
 
 
+def test_huge_numbers_show_friendly_error(client):
+    response = client.post("/", {"adults": "9" * 400, "children": "0", "nights": "1"})
+    assert response.status_int == 200
+    assert "För många vuxna" in response.text
+
+
 def test_price_suggestions_for_two_adults_and_one_child(client):
     response = client.post(
         "/", {"adults": "2", "children": "1", "nights": "3", "club": "on"}

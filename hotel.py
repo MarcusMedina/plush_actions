@@ -9,10 +9,16 @@ from math import ceil
 
 CLUB_DISCOUNT = 0.10
 CHILD_DISCOUNT = 0.50
+MAX_ADULTS = 12
+MAX_CHILDREN = 12
+MAX_NIGHTS = 30
 
 ADULTS_REQUIRED = "adults_required"
+ADULTS_TOO_MANY = "adults_too_many"
 CHILDREN_NEGATIVE = "children_negative"
+CHILDREN_TOO_MANY = "children_too_many"
 NIGHTS_REQUIRED = "nights_required"
+NIGHTS_TOO_MANY = "nights_too_many"
 
 
 class BookingError(ValueError):
@@ -111,7 +117,13 @@ def _quote_for_room(
 def _validate(*, adults: int, children: int, nights: int) -> None:
     if adults < 1:
         raise BookingError(ADULTS_REQUIRED)
+    if adults > MAX_ADULTS:
+        raise BookingError(ADULTS_TOO_MANY)
     if children < 0:
         raise BookingError(CHILDREN_NEGATIVE)
+    if children > MAX_CHILDREN:
+        raise BookingError(CHILDREN_TOO_MANY)
     if nights < 1:
         raise BookingError(NIGHTS_REQUIRED)
+    if nights > MAX_NIGHTS:
+        raise BookingError(NIGHTS_TOO_MANY)

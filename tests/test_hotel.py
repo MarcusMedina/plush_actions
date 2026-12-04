@@ -2,7 +2,15 @@
 
 import pytest
 
-from hotel import ROOMS, cheapest, quote
+from hotel import (
+    MAX_ADULTS,
+    MAX_CHILDREN,
+    MAX_NIGHTS,
+    ROOMS,
+    BookingError,
+    cheapest,
+    quote,
+)
 
 
 def test_cheapest_option_matches_the_ui_example():
@@ -47,7 +55,20 @@ def test_guests_without_membership_get_no_discount():
     [(0, 0, 1), (1, -1, 1), (1, 0, 0)],
 )
 def test_invalid_input_is_rejected(adults, children, nights):
-    with pytest.raises(ValueError):
+    with pytest.raises(BookingError):
+        quote(adults=adults, children=children, nights=nights, club_member=False)
+
+
+@pytest.mark.parametrize(
+    "adults, children, nights",
+    [
+        (MAX_ADULTS + 1, 0, 1),
+        (1, MAX_CHILDREN + 1, 1),
+        (1, 0, MAX_NIGHTS + 1),
+    ],
+)
+def test_out_of_range_input_is_rejected(adults, children, nights):
+    with pytest.raises(BookingError):
         quote(adults=adults, children=children, nights=nights, club_member=False)
 
 
