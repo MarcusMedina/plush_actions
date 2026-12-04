@@ -4,9 +4,36 @@ import os
 
 from bottle import Bottle, request, run, static_file, template
 
-from hotel import quote
+from hotel import Quote, quote
 
 app = Bottle()
+
+DEFAULT_FORM = {"adults": "2", "children": "0", "nights": "2", "club": False}
+CHECKBOX_ON = "on"
+
+
+@app.route("/", method=["GET", "POST"])
+def index():
+    form = dict(DEFAULT_FORM)
+    quotes: list[Quote] = []
+    cheapest: Quote | None = None
+    error: str | None = None
+    guests = 0
+
+    if request.method == "POST":
+        form = _read_form(request.forms)
+        quotes, cheapest, error, guests = _booking_result(form)
+
+    return template(
+        "index",
+        title="Hotel Continental",
+        form=form,
+        quotes=quotes,
+        cheapest=cheapest,
+        error=error,
+        guests=guests,
+        kr=kr,
+    )
 
 
 def kr(value: float) -> str:
@@ -19,50 +46,38 @@ def serve_static(filepath: str):
     return static_file(filepath, root="static")
 
 
-@app.route("/", method=["GET", "POST"])
-def index():
-    form = {"adults": "2", "children": "0", "nights": "2", "club": False}
-    quotes = []
-    cheapest = None
-    error = None
-    guests = 0
+def _booking_result(form: dict) -> tuple[list[Quote], Quote | None, str | None, int]:
+    try:
+        adults, children, nights = _parse_booking(form)
+    except ValueError:
+        return [], None, "Ange heltal för personer och nätter.", 0
 
-    if request.method == "POST":
-        form["adults"] = request.forms.get("adults", "2")
-        form["children"] = request.forms.get("children", "0")
-        form["nights"] = request.forms.get("nights", "2")
-        form["club"] = request.forms.get("club") == "on"
+    guests = adults + children
+    try:
+        quotes = quote(
+            adults=adults,
+            children=children,
+            nights=nights,
+            club_member=form["club"],
+        )
+    except ValueError as exc:
+        return [], None, str(exc), guests
 
-        try:
-            adults = int(form["adults"])
-            children = int(form["children"])
-            nights = int(form["nights"])
-        except ValueError:
-            error = "Ange heltal för personer och nätter."
-        else:
-            guests = adults + children
-            try:
-                quotes = quote(
-                    adults=adults,
-                    children=children,
-                    nights=nights,
-                    club_member=form["club"],
-                )
-            except ValueError as exc:
-                error = str(exc)
-            else:
-                cheapest = min(quotes, key=lambda q: q.total)
+    cheapest = min(quotes, key=lambda q: q.total)
+    return quotes, cheapest, None, guests
 
-    return template(
-        "index",
-        title="Hotel Continental",
-        form=form,
-        quotes=quotes,
-        cheapest=cheapest,
-        error=error,
-        guests=guests,
-        kr=kr,
-    )
+
+def _parse_booking(form: dict) -> tuple[int, int, int]:
+    return int(form["adults"]), int(form["children"]), int(form["nights"])
+
+
+def _read_form(form_data) -> dict:
+    return {
+        "adults": form_data.get("adults", DEFAULT_FORM["adults"]),
+        "children": form_data.get("children", DEFAULT_FORM["children"]),
+        "nights": form_data.get("nights", DEFAULT_FORM["nights"]),
+        "club": form_data.get("club") == CHECKBOX_ON,
+    }
 
 
 if __name__ == "__main__":

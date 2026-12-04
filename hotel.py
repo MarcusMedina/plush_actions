@@ -9,7 +9,6 @@ from math import ceil
 
 CLUB_DISCOUNT = 0.10
 CHILD_DISCOUNT = 0.50
-CHILD_MAX_AGE = 15
 
 
 @dataclass(frozen=True)
@@ -38,49 +37,60 @@ class Quote:
     club_discount: float
     total: float
 
-def cat(x: int):
-    if (x>0):
-        return ("x is mewositve")
-    elif (x==0):
-        return ("x is meow")
-    else:
-        return ("x is negameow")
 
 def quote(*, adults: int, children: int, nights: int, club_member: bool) -> list[Quote]:
     """Return one price suggestion per room type."""
+    _validate(adults=adults, children=children, nights=nights)
+    guests = adults + children
+
+    return [
+        _quote_for_room(
+            room,
+            adults=adults,
+            children=children,
+            guests=guests,
+            nights=nights,
+            club_member=club_member,
+        )
+        for room in ROOMS
+    ]
+
+
+def _quote_for_room(
+    room: Room,
+    *,
+    adults: int,
+    children: int,
+    guests: int,
+    nights: int,
+    club_member: bool,
+) -> Quote:
+    rooms_needed = ceil(guests / room.capacity)
+    nightly_before = rooms_needed * room.price_per_night
+
+    per_person = room.price_per_night / room.capacity
+    child_discount = children * per_person * CHILD_DISCOUNT
+    nightly = nightly_before - child_discount
+
+    subtotal = nightly * nights
+    club_discount = subtotal * CLUB_DISCOUNT if club_member else 0.0
+
+    return Quote(
+        room=room,
+        rooms_needed=rooms_needed,
+        nightly_before=nightly_before,
+        child_discount=child_discount,
+        nightly=nightly,
+        subtotal=subtotal,
+        club_discount=club_discount,
+        total=subtotal - club_discount,
+    )
+
+
+def _validate(*, adults: int, children: int, nights: int) -> None:
     if adults < 1:
         raise ValueError("Minst en vuxen krävs.")
     if children < 0:
         raise ValueError("Antal barn kan inte vara negativt.")
     if nights < 1:
         raise ValueError("Minst en natt krävs.")
-
-    guests = adults + children
-    quotes: list[Quote] = []
-
-    for room in ROOMS:
-        rooms_needed = ceil(guests / room.capacity)
-        nightly_before = rooms_needed * room.price_per_night
-
-        per_person = room.price_per_night / room.capacity
-        child_discount = children * per_person * CHILD_DISCOUNT
-        nightly = nightly_before - child_discount
-
-        subtotal = nightly * nights
-        club_discount = subtotal * CLUB_DISCOUNT if club_member else 0.0
-        total = subtotal - club_discount
-
-        quotes.append(
-            Quote(
-                room=room,
-                rooms_needed=rooms_needed,
-                nightly_before=nightly_before,
-                child_discount=child_discount,
-                nightly=nightly,
-                subtotal=subtotal,
-                club_discount=club_discount,
-                total=total,
-            )
-        )
-
-    return quotes

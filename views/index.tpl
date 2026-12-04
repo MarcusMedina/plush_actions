@@ -47,10 +47,11 @@
     </section>
 
     % if quotes:
+      % nights_label = 'natt' if int(form['nights']) == 1 else 'nätter'
       <section class="results" aria-labelledby="result-title">
         <h2 id="result-title">
           Prisf&ouml;rslag f&ouml;r {{guests}} {{'gäst' if guests == 1 else 'gäster'}},
-          {{form['nights']}} {{'natt' if int(form['nights']) == 1 else 'nätter'}}
+          {{form['nights']}} {{nights_label}}
         </h2>
 
         <div class="rooms">
@@ -82,7 +83,7 @@
                   </div>
                 % end
                 <div>
-                  <dt>Totalt {{form['nights']}} {{'natt' if int(form['nights']) == 1 else 'nätter'}}</dt>
+                  <dt>Totalt {{form['nights']}} {{nights_label}}</dt>
                   <dd>{{kr(q.subtotal)}}</dd>
                 </div>
                 % if q.club_discount:

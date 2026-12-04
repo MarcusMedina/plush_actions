@@ -10,15 +10,9 @@ import pytest
 import requests
 
 
-def free_port() -> int:
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        return sock.getsockname()[1]
-
-
 @pytest.fixture(scope="module")
 def base_url():
-    port = free_port()
+    port = _free_port()
     env = {**os.environ, "PORT": str(port), "RELOAD": "0"}
     proc = subprocess.Popen(
         [sys.executable, "app.py"],
@@ -51,6 +45,16 @@ def base_url():
         proc.kill()
 
 
+def test_booking_form_returns_a_price(base_url):
+    response = requests.post(
+        base_url,
+        data={"adults": "2", "children": "1", "nights": "3", "club": "on"},
+        timeout=5,
+    )
+    assert response.status_code == 200
+    assert "4 939 kr" in response.text
+
+
 def test_home_page_is_served(base_url):
     response = requests.get(base_url, timeout=5)
     assert response.status_code == 200
@@ -63,11 +67,7 @@ def test_stylesheet_is_served(base_url):
     assert "text/css" in response.headers["Content-Type"]
 
 
-def test_booking_form_returns_a_price(base_url):
-    response = requests.post(
-        base_url,
-        data={"adults": "2", "children": "1", "nights": "3", "club": "on"},
-        timeout=5,
-    )
-    assert response.status_code == 200
-    assert "4 939 kr" in response.text
+def _free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
