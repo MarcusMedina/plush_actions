@@ -36,9 +36,16 @@ uv run pytest
 ```
 
 Testerna ligger i `tests/` och kontrollerar både prislogiken i `hotel.py`
-och webbappens routes i `app.py`. Pytest körs med täckningskrav: **100 %**
-av raderna och grenarna i `hotel.py` och `app.py` måste vara testade,
+och webbappens routes i `app.py`. I CI krävs **100 %** täckning av raderna
+och grenarna i `hotel.py` och `app.py` (`--cov-fail-under=100` i workflowet),
 annars misslyckas körningen. `__main__`-blocket i `app.py` räknas inte.
+
+Lokalt kan du köra en enskild testfil utan att täckningsgrinden slår till.
+Vill du köra samma grind hemma:
+
+```bash
+uv run pytest --cov-fail-under=100
+```
 
 `tests/test_smoke.py` startar den riktiga servern i en subprocess och gör
 HTTP-anrop mot den — en enkel e2e-kontroll av att appen faktiskt bootar.

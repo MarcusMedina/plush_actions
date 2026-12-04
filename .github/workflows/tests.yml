@@ -18,4 +18,4 @@ jobs:
           enable-cache: true
 
       - name: Run the tests
-        run: uv run --frozen pytest -q
+        run: uv run --frozen pytest -q --cov-fail-under=100

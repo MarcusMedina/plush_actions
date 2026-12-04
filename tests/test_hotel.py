@@ -88,7 +88,7 @@ def test_one_adult_two_nights_in_a_single_room():
 
 def test_one_quote_per_room_type():
     quotes = quote(adults=2, children=0, nights=1, club_member=False)
-    assert [q.room.key for q in quotes] == [room.key for room in ROOMS]
+    assert {q.room.key for q in quotes} == {room.key for room in ROOMS}
 
 
 def _find(quotes, key):

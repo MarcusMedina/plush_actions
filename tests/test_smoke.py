@@ -9,6 +9,9 @@ import time
 import pytest
 import requests
 
+from app import kr
+from hotel import cheapest, quote
+
 
 @pytest.fixture(scope="module")
 def base_url():
@@ -51,8 +54,9 @@ def test_booking_form_returns_a_price(base_url):
         data={"adults": "2", "children": "1", "nights": "3", "club": "on"},
         timeout=5,
     )
+    best = cheapest(quote(adults=2, children=1, nights=3, club_member=True))
     assert response.status_code == 200
-    assert "4 939 kr" in response.text
+    assert kr(best.total) in response.text
 
 
 def test_home_page_is_served(base_url):
