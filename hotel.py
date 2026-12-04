@@ -10,6 +10,22 @@ from math import ceil
 CLUB_DISCOUNT = 0.10
 CHILD_DISCOUNT = 0.50
 
+ADULTS_REQUIRED = "adults_required"
+CHILDREN_NEGATIVE = "children_negative"
+NIGHTS_REQUIRED = "nights_required"
+
+
+class BookingError(ValueError):
+    """Raised when a booking request is invalid.
+
+    The message is a machine-readable code so the domain stays free of
+    user-facing copy; the web layer maps codes to display text.
+    """
+
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
+
 
 @dataclass(frozen=True)
 class Room:
@@ -89,8 +105,8 @@ def _quote_for_room(
 
 def _validate(*, adults: int, children: int, nights: int) -> None:
     if adults < 1:
-        raise ValueError("Minst en vuxen krävs.")
+        raise BookingError(ADULTS_REQUIRED)
     if children < 0:
-        raise ValueError("Antal barn kan inte vara negativt.")
+        raise BookingError(CHILDREN_NEGATIVE)
     if nights < 1:
-        raise ValueError("Minst en natt krävs.")
+        raise BookingError(NIGHTS_REQUIRED)
