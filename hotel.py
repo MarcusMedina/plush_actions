@@ -38,6 +38,13 @@ class Quote:
     club_discount: float
     total: float
 
+def cat(x: int):
+    if (x>0):
+        return ("x is mewositve")
+    elif (x==0):
+        return ("x is meow")
+    else:
+        return ("x is negameow")
 
 def quote(*, adults: int, children: int, nights: int, club_member: bool) -> list[Quote]:
     """Return one price suggestion per room type."""
