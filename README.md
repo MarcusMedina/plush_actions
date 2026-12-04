@@ -29,6 +29,15 @@ uv run app.py
 
 Beroenden hanteras i `pyproject.toml` och låses i `uv.lock`.
 
+## Tester
+
+```bash
+uv run pytest -q
+```
+
+Testerna ligger i `tests/` och kontrollerar prislogiken i `hotel.py`:
+priser per rumstyp, barnrabatt, klubbrabatt och validering.
+
 ## Filer
 
 - `hotel.py` – prislogiken (ren Python, lätt att testa)

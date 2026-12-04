@@ -5,3 +5,10 @@ description = "Hotel booking demo built with Python and Bottle"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["bottle>=0.12"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
