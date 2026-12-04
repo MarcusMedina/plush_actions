@@ -1,6 +1,7 @@
 """Hotel Continental — a small booking demo built with Bottle."""
 
 import os
+from dataclasses import dataclass
 
 from bottle import Bottle, request, run, static_file, template
 
@@ -14,26 +15,31 @@ CHILD_PERCENT = round(CHILD_DISCOUNT * 100)
 CLUB_PERCENT = round(CLUB_DISCOUNT * 100)
 
 
+@dataclass(frozen=True)
+class BookingResult:
+    quotes: list[Quote]
+    cheapest: Quote | None
+    error: str | None
+    guests: int
+
+
 @app.route("/", method=["GET", "POST"])
 def index():
     form = dict(DEFAULT_FORM)
-    quotes: list[Quote] = []
-    cheapest: Quote | None = None
-    error: str | None = None
-    guests = 0
+    result = BookingResult(quotes=[], cheapest=None, error=None, guests=0)
 
     if request.method == "POST":
         form = _read_form(request.forms)
-        quotes, cheapest, error, guests = _booking_result(form)
+        result = _booking_result(form)
 
     return template(
         "index",
         title="Hotel Continental",
         form=form,
-        quotes=quotes,
-        cheapest=cheapest,
-        error=error,
-        guests=guests,
+        quotes=result.quotes,
+        cheapest=result.cheapest,
+        error=result.error,
+        guests=result.guests,
         kr=kr,
         club_percent=CLUB_PERCENT,
         child_percent=CHILD_PERCENT,
@@ -50,11 +56,11 @@ def serve_static(filepath: str):
     return static_file(filepath, root="static")
 
 
-def _booking_result(form: dict) -> tuple[list[Quote], Quote | None, str | None, int]:
+def _booking_result(form: dict) -> BookingResult:
     try:
         adults, children, nights = _parse_booking(form)
     except ValueError:
-        return [], None, "Ange heltal för personer och nätter.", 0
+        return BookingResult([], None, "Ange heltal för personer och nätter.", 0)
 
     guests = adults + children
     try:
@@ -65,10 +71,10 @@ def _booking_result(form: dict) -> tuple[list[Quote], Quote | None, str | None, 
             club_member=form["club"],
         )
     except ValueError as exc:
-        return [], None, str(exc), guests
+        return BookingResult([], None, str(exc), guests)
 
     cheapest = min(quotes, key=lambda q: q.total)
-    return quotes, cheapest, None, guests
+    return BookingResult(quotes, cheapest, None, guests)
 
 
 def _parse_booking(form: dict) -> tuple[int, int, int]:
