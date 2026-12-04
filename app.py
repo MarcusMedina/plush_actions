@@ -13,6 +13,7 @@ from hotel import (
     NIGHTS_REQUIRED,
     BookingError,
     Quote,
+    cheapest,
     quote,
 )
 
@@ -88,8 +89,8 @@ def _booking_result(form: dict) -> BookingResult:
     except BookingError as exc:
         return BookingResult([], None, ERROR_MESSAGES[exc.code], guests)
 
-    cheapest = min(quotes, key=lambda q: q.total)
-    return BookingResult(quotes, cheapest, None, guests)
+    cheapest_quote = cheapest(quotes)
+    return BookingResult(quotes, cheapest_quote, None, guests)
 
 
 def _parse_booking(form: dict) -> tuple[int, int, int]:

@@ -2,14 +2,14 @@
 
 import pytest
 
-from hotel import ROOMS, quote
+from hotel import ROOMS, cheapest, quote
 
 
 def test_cheapest_option_matches_the_ui_example():
     quotes = quote(adults=2, children=1, nights=3, club_member=True)
-    cheapest = min(quotes, key=lambda q: q.total)
-    assert cheapest.room.key == "deluxe"
-    assert cheapest.total == pytest.approx(4938.75)
+    best = cheapest(quotes)
+    assert best.room.key == "deluxe"
+    assert best.total == pytest.approx(4938.75)
 
 
 def test_child_under_15_pays_half_price():

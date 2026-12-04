@@ -54,6 +54,11 @@ class Quote:
     total: float
 
 
+def cheapest(quotes: list[Quote]) -> Quote:
+    """Return the quote with the lowest total."""
+    return min(quotes, key=lambda q: q.total)
+
+
 def quote(*, adults: int, children: int, nights: int, club_member: bool) -> list[Quote]:
     """Return one price suggestion per room type."""
     _validate(adults=adults, children=children, nights=nights)
