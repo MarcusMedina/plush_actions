@@ -3,7 +3,7 @@
 import os
 from dataclasses import dataclass
 
-from bottle import Bottle, request, run, static_file, template
+from bottle import TEMPLATE_PATH, Bottle, request, run, static_file, template
 
 from hotel import (
     ADULTS_REQUIRED,
@@ -22,6 +22,11 @@ from hotel import (
     cheapest,
     quote,
 )
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+STATIC_DIR = os.path.join(BASE_DIR, "static")
+TEMPLATE_DIR = os.path.join(BASE_DIR, "views")
+TEMPLATE_PATH.insert(0, TEMPLATE_DIR)
 
 app = Bottle()
 
@@ -82,7 +87,7 @@ def kr(value: float) -> str:
 
 @app.route("/static/<filepath:path>")
 def serve_static(filepath: str):
-    return static_file(filepath, root="static")
+    return static_file(filepath, root=STATIC_DIR)
 
 
 def _booking_result(form: dict) -> BookingResult:
