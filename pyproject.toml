@@ -7,7 +7,7 @@ requires-python = ">=3.10"
 dependencies = ["bottle>=0.12"]
 
 [dependency-groups]
-dev = ["pytest>=8", "pytest-cov>=6", "webtest>=3"]
+dev = ["pytest>=8", "pytest-cov>=6", "requests>=2", "webtest>=3"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

@@ -40,6 +40,9 @@ och webbappens routes i `app.py`. Pytest körs med täckningskrav: **100 %**
 av raderna och grenarna i `hotel.py` och `app.py` måste vara testade,
 annars misslyckas körningen. `__main__`-blocket i `app.py` räknas inte.
 
+`tests/test_smoke.py` startar den riktiga servern i en subprocess och gör
+HTTP-anrop mot den — en enkel e2e-kontroll av att appen faktiskt bootar.
+
 ## Filer
 
 - `hotel.py` – prislogiken (ren Python, lätt att testa)

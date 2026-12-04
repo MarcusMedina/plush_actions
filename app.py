@@ -67,4 +67,5 @@ def index():
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8080"))
-    run(app, host="127.0.0.1", port=port, reloader=True)
+    reloader = os.environ.get("RELOAD", "1") != "0"
+    run(app, host="127.0.0.1", port=port, reloader=reloader)
