@@ -61,7 +61,7 @@ def test_one_quote_per_room_type():
 def test_cheapest_option_matches_the_ui_example():
     quotes = quote(adults=2, children=1, nights=3, club_member=True)
     cheapest = min(quotes, key=lambda q: q.total)
-    assert cheapest.room.key == "deluxe!"
+    assert cheapest.room.key == "deluxe"
     assert cheapest.total == pytest.approx(4938.75)
 
 
