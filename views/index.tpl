@@ -35,7 +35,7 @@
 
         <label class="check">
           <input type="checkbox" name="club" {{'checked' if form['club'] else ''}}>
-          <span>Jag &auml;r klubbmedlem (10&nbsp;% rabatt)</span>
+          <span>Jag &auml;r klubbmedlem ({{club_percent}}&nbsp;% rabatt)</span>
         </label>
 
         <button type="submit">Visa prisf&ouml;rslag</button>
@@ -88,7 +88,7 @@
                 </div>
                 % if q.club_discount:
                   <div class="sub">
-                    <dt>Klubbrabatt (10&nbsp;%)</dt>
+                    <dt>Klubbrabatt ({{club_percent}}&nbsp;%)</dt>
                     <dd>&minus;{{kr(q.club_discount)}}</dd>
                   </div>
                 % end
@@ -103,8 +103,8 @@
         </div>
 
         <p class="disclaimer">
-          Priser per rum och natt. Barn under 15 &aring;r f&aring;r 50&nbsp;% rabatt p&aring; sin plats.
-          Klubbmedlemmar f&aring;r 10&nbsp;% p&aring; hela summan.
+          Priser per rum och natt. Barn under 15 &aring;r f&aring;r {{child_percent}}&nbsp;% rabatt p&aring; sin plats.
+          Klubbmedlemmar f&aring;r {{club_percent}}&nbsp;% p&aring; hela summan.
         </p>
       </section>
     % end

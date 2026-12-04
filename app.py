@@ -4,12 +4,14 @@ import os
 
 from bottle import Bottle, request, run, static_file, template
 
-from hotel import Quote, quote
+from hotel import CHILD_DISCOUNT, CLUB_DISCOUNT, Quote, quote
 
 app = Bottle()
 
 DEFAULT_FORM = {"adults": "2", "children": "0", "nights": "2", "club": False}
 CHECKBOX_ON = "on"
+CHILD_PERCENT = round(CHILD_DISCOUNT * 100)
+CLUB_PERCENT = round(CLUB_DISCOUNT * 100)
 
 
 @app.route("/", method=["GET", "POST"])
@@ -33,6 +35,8 @@ def index():
         error=error,
         guests=guests,
         kr=kr,
+        club_percent=CLUB_PERCENT,
+        child_percent=CHILD_PERCENT,
     )
 
 
