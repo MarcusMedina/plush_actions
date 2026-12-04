@@ -29,6 +29,7 @@ DEFAULT_FORM = {"adults": "2", "children": "0", "nights": "2", "club": False}
 CHECKBOX_ON = "on"
 CHILD_PERCENT = round(CHILD_DISCOUNT * 100)
 CLUB_PERCENT = round(CLUB_DISCOUNT * 100)
+PARSE_ERROR = "Ange heltal för personer och nätter."
 
 ERROR_MESSAGES = {
     ADULTS_REQUIRED: "Minst en vuxen krävs.",
@@ -88,7 +89,7 @@ def _booking_result(form: dict) -> BookingResult:
     try:
         adults, children, nights = _parse_booking(form)
     except ValueError:
-        return BookingResult([], None, "Ange heltal för personer och nätter.", 0)
+        return BookingResult([], None, PARSE_ERROR, 0)
 
     guests = adults + children
     try:
