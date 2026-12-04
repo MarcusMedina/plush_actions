@@ -35,6 +35,9 @@ CHECKBOX_ON = "on"
 CHILD_PERCENT = round(CHILD_DISCOUNT * 100)
 CLUB_PERCENT = round(CLUB_DISCOUNT * 100)
 PARSE_ERROR = "Ange heltal för personer och nätter."
+DEFAULT_PORT = "8080"
+RELOAD_DEFAULT = "1"
+RELOAD_DISABLED = "0"
 
 ERROR_MESSAGES = {
     ADULTS_REQUIRED: "Minst en vuxen krävs.",
@@ -130,6 +133,6 @@ def _read_form(form_data) -> dict:
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", "8080"))
-    reloader = os.environ.get("RELOAD", "1") != "0"
+    port = int(os.environ.get("PORT", DEFAULT_PORT))
+    reloader = os.environ.get("RELOAD", RELOAD_DEFAULT) != RELOAD_DISABLED
     run(app, host="127.0.0.1", port=port, reloader=reloader)
