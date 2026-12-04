@@ -32,11 +32,13 @@ Beroenden hanteras i `pyproject.toml` och låses i `uv.lock`.
 ## Tester
 
 ```bash
-uv run pytest -q
+uv run pytest
 ```
 
-Testerna ligger i `tests/` och kontrollerar prislogiken i `hotel.py`:
-priser per rumstyp, barnrabatt, klubbrabatt och validering.
+Testerna ligger i `tests/` och kontrollerar både prislogiken i `hotel.py`
+och webbappens routes i `app.py`. Pytest körs med täckningskrav: **100 %**
+av raderna och grenarna i `hotel.py` och `app.py` måste vara testade,
+annars misslyckas körningen. `__main__`-blocket i `app.py` räknas inte.
 
 ## Filer
 
