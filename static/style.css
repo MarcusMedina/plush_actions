@@ -120,6 +120,13 @@ input[type="number"] {
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 10px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input[type="number"]:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgba(165, 132, 63, 0.2);
 }
 
 input[type="number"]:focus-visible,
@@ -152,15 +159,21 @@ button {
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.03em;
-  color: #fffdf9;
+  color: var(--ink);
   background: var(--gold);
   border: none;
   border-radius: 10px;
   cursor: pointer;
+  transition: background 0.2s, filter 0.2s, transform 0.1s;
 }
 
 button:hover {
   filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0);
 }
 
 .error {
@@ -189,6 +202,12 @@ button:hover {
   position: relative;
   display: flex;
   flex-direction: column;
+  transition: box-shadow 0.2s, transform 0.1s;
+}
+
+.room:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px -12px rgba(60, 45, 20, 0.4);
 }
 
 .room.best {
