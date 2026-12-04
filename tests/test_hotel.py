@@ -13,7 +13,7 @@ from hotel import (
 )
 
 
-def test_cheapest_option_matches_the_ui_example():
+def test_cheapest_option_is_the_deluxe_room_with_club_discount():
     quotes = quote(adults=2, children=1, nights=3, club_member=True)
     best = cheapest(quotes)
     assert best.room.key == "deluxe"
@@ -23,9 +23,8 @@ def test_cheapest_option_matches_the_ui_example():
 def test_child_under_15_pays_half_price():
     quotes = quote(adults=2, children=1, nights=1, club_member=False)
     deluxe = _find(quotes, "deluxe")
-    per_person = deluxe.room.price_per_night / deluxe.room.capacity
-    assert deluxe.child_discount == pytest.approx(per_person * 0.5)
-    assert deluxe.total == pytest.approx(deluxe.nightly_before - per_person * 0.5)
+    assert deluxe.child_discount == pytest.approx(365.83, abs=0.01)
+    assert deluxe.total == pytest.approx(1829.17, abs=0.01)
 
 
 def test_club_member_gets_ten_percent_off():

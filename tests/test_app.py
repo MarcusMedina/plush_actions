@@ -96,7 +96,7 @@ def test_no_discount_rows_without_membership_or_children(client):
     assert "Barnrabatt" not in response.text
 
 
-def test_price_suggestions_for_two_adults_and_one_child(client):
+def test_booking_shows_best_price_for_two_adults_and_one_child(client):
     response = client.post(
         "/", {"adults": "2", "children": "1", "nights": "3", "club": "on"}
     )
