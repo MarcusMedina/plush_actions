@@ -73,7 +73,6 @@ def quote(*, adults: int, children: int, nights: int, club_member: bool) -> list
     return [
         _quote_for_room(
             room,
-            adults=adults,
             children=children,
             guests=guests,
             nights=nights,
@@ -83,24 +82,31 @@ def quote(*, adults: int, children: int, nights: int, club_member: bool) -> list
     ]
 
 
+def _child_discount(room: Room, children: int) -> float:
+    """Return the discount for children paying half of their per-person share."""
+    per_person = room.price_per_night / room.capacity
+    return children * per_person * CHILD_DISCOUNT
+
+
+def _club_discount(subtotal: float, club_member: bool) -> float:
+    """Return the club discount for the given subtotal."""
+    return subtotal * CLUB_DISCOUNT if club_member else 0.0
+
+
 def _quote_for_room(
     room: Room,
     *,
-    adults: int,
     children: int,
     guests: int,
     nights: int,
     club_member: bool,
 ) -> Quote:
-    rooms_needed = ceil(guests / room.capacity)
+    rooms_needed = _rooms_needed(guests, room.capacity)
     nightly_before = rooms_needed * room.price_per_night
-
-    per_person = room.price_per_night / room.capacity
-    child_discount = children * per_person * CHILD_DISCOUNT
+    child_discount = _child_discount(room, children)
     nightly = nightly_before - child_discount
-
     subtotal = nightly * nights
-    club_discount = subtotal * CLUB_DISCOUNT if club_member else 0.0
+    club_discount = _club_discount(subtotal, club_member)
 
     return Quote(
         room=room,
@@ -112,6 +118,11 @@ def _quote_for_room(
         club_discount=club_discount,
         total=subtotal - club_discount,
     )
+
+
+def _rooms_needed(guests: int, capacity: int) -> int:
+    """Return how many rooms of the given capacity the party needs."""
+    return ceil(guests / capacity)
 
 
 def _validate(*, adults: int, children: int, nights: int) -> None:
